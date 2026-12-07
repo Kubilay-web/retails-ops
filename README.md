@@ -39,4 +39,4 @@ npm install
 npm run dev
 ```
 
-Çalıştırmadan önce `backend/.env` ve `frontend/.env` dosyalarına veritabanı adresini, API anahtarını ve API adresini (`NEXT_PUBLIC_API_URL`) gir.
+Çalıştırmadan önce `backend/.env` ve `frontend/.env` dosyalarına veritabanı adresini, API anahtarını ve API adresini (`API_URL`) gir.

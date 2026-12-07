@@ -3,7 +3,7 @@
 Kurulum, mimari ve API listesi için kök dizindeki [README](../README.md) dosyasına bakın.
 
 ```bash
-echo NEXT_PUBLIC_API_URL=http://localhost:3001/api > .env.local
+echo API_URL=http://localhost:3001/api > .env.local
 npm install
 npm run dev   # http://localhost:3000
 ```

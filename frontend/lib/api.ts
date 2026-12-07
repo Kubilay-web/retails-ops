@@ -1,5 +1,5 @@
 // Backend'e istek atmak için küçük yardımcı.
-// Adres .env.local içindeki NEXT_PUBLIC_API_URL'den gelir (ör. http://localhost:3001/api).
+// Adres .env.local içindeki API_URL'den gelir (ör. http://localhost:3001/api).
 //
 // Kullanım:
 //   const products = await api.get<Product[]>("/products");
@@ -8,7 +8,7 @@
 // CSRF: backend (csurf) POST/PATCH/DELETE isteklerinde X-CSRF-Token başlığı ister.
 // Token GET /csrf-token'dan bir kez alınır ve saklanır; süresi dolmuşsa (403) yenilenip istek bir kez tekrarlanır.
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const BASE_URL = process.env.API_URL;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public body?: unknown) {

@@ -1,0 +1,61 @@
+// Backend'e istek atmak için küçük yardımcı.
+// Adres .env.local içindeki NEXT_PUBLIC_API_URL'den gelir (ör. http://localhost:3001/api).
+//
+// Kullanım:
+//   const products = await api.get<Product[]>("/products");
+//   await api.post("/stock-movements", { product_id: 1, movement_type: "in", quantity: 5 });
+//
+// CSRF: backend (csurf) POST/PATCH/DELETE isteklerinde X-CSRF-Token başlığı ister.
+// Token GET /csrf-token'dan bir kez alınır ve saklanır; süresi dolmuşsa (403) yenilenip istek bir kez tekrarlanır.
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public body?: unknown) {
+    super(message);
+  }
+}
+
+let csrfToken: Promise<string> | null = null;
+
+function getCsrfToken(refresh = false): Promise<string> {
+  if (!csrfToken || refresh) {
+    csrfToken = fetch(`${BASE_URL}/csrf-token`, { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .then((b: { csrfToken: string }) => b.csrfToken)
+      .catch((e) => {
+        csrfToken = null; // bir dahaki istekte tekrar dene
+        throw e;
+      });
+  }
+  return csrfToken;
+}
+
+async function request<T>(path: string, init?: RequestInit, retried = false): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const needsCsrf = method !== "GET" && method !== "HEAD";
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(needsCsrf ? { "X-CSRF-Token": await getCsrfToken() } : {}),
+      ...init?.headers,
+    },
+    credentials: "include",
+    cache: "no-store",
+  });
+  const body = await res.json().catch(() => null);
+  if (res.status === 403 && body?.code === "EBADCSRFTOKEN" && !retried) {
+    await getCsrfToken(true);
+    return request<T>(path, init, true);
+  }
+  if (!res.ok) throw new ApiError(res.status, body?.error ?? res.statusText, body);
+  return body as T;
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>(path),
+  post: <T>(path: string, data?: unknown) => request<T>(path, { method: "POST", body: JSON.stringify(data) }),
+  patch: <T>(path: string, data?: unknown) => request<T>(path, { method: "PATCH", body: JSON.stringify(data) }),
+  delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
+};

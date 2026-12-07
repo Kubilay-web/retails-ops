@@ -2,6 +2,10 @@
 
 Perakende operasyonlarını tek panelden yönetmek için bir web uygulaması. Stok, sipariş ve tedarik takibi yapılır, raporlar alınır. Müşteri destek talepleri yapay zekâ ile sınıflandırılır, son kararı operatör verir.
 
+**Canlı demo:** https://retails-ops.vercel.app
+
+> **Not:** Backend ücretsiz bir sunucuda çalıştığı için bir süre kullanılmadığında uyku moduna geçer. İlk açılış 30–50 saniye sürebilir, sonrasında site normal hızda çalışır.
+
 ## Özellikler
 
 - Ürün, depo ve stok takibi

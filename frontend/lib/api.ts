@@ -1,5 +1,6 @@
 // Backend'e istek atmak için küçük yardımcı.
-// Adres .env.local içindeki API_URL'den gelir (ör. http://localhost:3001/api).
+// İstekler aynı alan adındaki /api'ye gider; next.config.ts bunları sunucu tarafında API_URL'deki backend'e iletir.
+// Böylece backend adresi tarayıcıya hiç gönderilmez.
 //
 // Kullanım:
 //   const products = await api.get<Product[]>("/products");
@@ -8,7 +9,8 @@
 // CSRF: backend (csurf) POST/PATCH/DELETE isteklerinde X-CSRF-Token başlığı ister.
 // Token GET /csrf-token'dan bir kez alınır ve saklanır; süresi dolmuşsa (403) yenilenip istek bir kez tekrarlanır.
 
-const BASE_URL = process.env.API_URL;
+// Sunucuda (server component) doğrudan API_URL, tarayıcıda proxy üzerinden /api.
+const BASE_URL = typeof window === "undefined" ? process.env.API_URL : "/api";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public body?: unknown) {
